@@ -8,7 +8,7 @@
  *  - mix: 1回（Start）の配分。単元 id と問題数。short は合計8問、long は合計14問
  */
 window.MATH_CONTENT = {
-  version: "2026-11-21",
+  version: "2026-11-29",
   appName: "Skyline Maths",
 
   units: [
@@ -33,8 +33,8 @@ window.MATH_CONTENT = {
     },
     {
       id: "m-measure",
-      status: "next",
-      when: "Week of 23 Nov · finishing volume",
+      status: "review",
+      when: "Weeks of 2–23 Nov",
       title: "Perimeter, area & volume",
       ja: "測定（周の長さ・長方形/L字・平行四辺形・三角形の面積・直方体の体積）",
       types: ["meas-perimeter", "meas-area-rect", "meas-area-para", "meas-area-tri", "meas-volume"],
@@ -42,12 +42,12 @@ window.MATH_CONTENT = {
     },
     {
       id: "m-measure-units",
-      status: "review",
-      when: "Week of 9 Nov",
+      status: "next",
+      when: "Last two weeks of term",
       title: "Converting units",
       ja: "単位の換算（長さ・面積・体積・リットル／重さ kg・g・t／時間 週・日・時・分・秒）",
       types: ["meas-convert", "meas-convert-mt"],
-      source: "Michaelmas W10 ニュースレター（10/30・/news/13302）の Key Vocabulary（cm³, m³, mm³, km³）＋W11（11/5・/news/13508）：長さ・重さ・体積・時間の換算（小数第3位まで）"
+      source: "Michaelmas W10 ニュースレター（10/30・/news/13302）の Key Vocabulary（cm³, m³, mm³, km³）＋W11（11/5・/news/13508）：長さ・重さ・体積・時間の換算（小数第3位まで）。W14（11/27・/news/13934）：分数を仕上げたあと、学期の最後の2週間は単位の換算"
     },
     {
       id: "m-measure-word",
@@ -61,20 +61,20 @@ window.MATH_CONTENT = {
     {
       id: "m-frac-muldiv",
       status: "next",
-      when: "Week of 23 Nov",
+      when: "Week of 30 Nov",
       title: "Multiplying & dividing fractions",
       ja: "分数のかけ算・わり算（整数との計算・ひっくり返してかける）",
       types: ["frac-mul", "frac-mul-whole", "frac-div-whole", "frac-div"],
-      source: "Michaelmas W13 ニュースレター（11/20・/news/13708）：体積を仕上げて分数に戻る＝分数×整数・分数×分数 → 分数÷整数。効率のよい方法・約分。もとは W9（10/23・/news/13125）"
+      source: "Michaelmas W13 ニュースレター（11/20・/news/13708）：体積を仕上げて分数に戻る＝分数×整数・分数×分数 → 分数÷整数。効率のよい方法・約分。W14（11/27・/news/13934）：分数の計算を仕上げる週。もとは W9（10/23・/news/13125）"
     },
     {
       id: "m-frac-word",
       status: "next",
-      when: "Week of 23 Nov",
+      when: "Week of 30 Nov",
       title: "Fraction word problems",
       ja: "分数の文章題（たし算・かけ算・わり算・〜の〜）",
       types: ["frac-word"],
-      source: "Michaelmas W13 ニュースレター（11/20・/news/13708）：分数のかけ算・わり算を計算と考える問題（reasoning）に使う。もとは W9（10/23・/news/13125）"
+      source: "Michaelmas W13 ニュースレター（11/20・/news/13708）：分数のかけ算・わり算を計算と考える問題（reasoning）に使う。W14（11/27・/news/13934）：かけ算・わり算をいろいろな場面の問題に使って仕上げる。もとは W9（10/23・/news/13125）"
     },
     {
       id: "m-frac-addsub",
@@ -124,7 +124,7 @@ window.MATH_CONTENT = {
   ],
 
   mix: {
-    short: [["m-frac-muldiv", 3], ["m-frac-word", 1], ["m-measure", 1], ["m-measure-units", 1], ["m-mixed", 1], ["m-decimals", 1]],
-    long: [["m-frac-muldiv", 5], ["m-frac-word", 2], ["m-measure", 2], ["m-measure-units", 1], ["m-measure-word", 1], ["m-mixed", 1], ["m-decimals", 2]]
+    short: [["m-frac-muldiv", 2], ["m-frac-word", 2], ["m-measure-units", 2], ["m-mixed", 1], ["m-decimals", 1]],
+    long: [["m-frac-muldiv", 3], ["m-frac-word", 3], ["m-measure-units", 3], ["m-measure", 1], ["m-measure-word", 1], ["m-mixed", 1], ["m-decimals", 2]]
   }
 };
