@@ -727,6 +727,7 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
       return '<div class="eq">' + opnd(p.A) + '<span class="op">' + p.op + "</span>" + opnd(p.B) + '<span class="op">=</span>' + outF + "</div>";
     }
     if (p.kind === "dec") {
+      if (p.conv) return '<div class="eq"><span>' + esc(G.decS(p.conv.v)) + '</span><span class="lbl">' + esc(p.conv.from) + '</span><span class="op">=</span>' + boxHTML(p, "x", true) + '<span class="lbl">' + esc(p.unit) + "</span></div>";
       if (p.story) return '<p class="story">' + esc(p.story) + '</p><div class="eq">' + boxHTML(p, "x", true) + "</div>";
       return '<div class="eq"><span>' + esc(p.text) + '</span><span class="op">=</span>' + boxHTML(p, "x", true) + "</div>";
     }
@@ -786,6 +787,7 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
     return '<figure class="fig"><svg viewBox="' + vb + '" role="img" aria-label="Shape with its measurements">' + body + '</svg><figcaption>Not drawn to scale</figcaption></figure>';
   }
   function askText(p) {
+    if (p.kind === "dec" && p.conv) return "Convert. Is the new unit bigger or smaller? Use the . key if you need a point.";
     if (p.kind === "dec") return p.type === "dec-place" ? "Write its value as a number." : p.type === "dec-round" ? "Round it. Use the . key for the point." : p.type === "dec-div" ? "Divide. Give a decimal answer — no remainder." : "Work it out. Use the . key for the point.";
     if (p.kind === "meas" && p.conv) return "Convert. Is the new unit bigger or smaller?";
     if (p.kind === "meas") return p.story ? "Read carefully. Use paper for the working." : p.ask === "perimeter" ? "Find the perimeter." : p.ask === "volume" ? "Find the volume." : "Find the area.";
@@ -823,7 +825,7 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
       return '<button class="rb' + (ui.active === f ? " active" : "") + '" data-action="focus" data-f="' + f + '" aria-hidden="true" tabindex="-1">' + (v ? esc(v) : '<span class="ph">?</span>') + "</button>";
     }
     var f = p.fields, body;
-    if (f.length === 1) body = (p.kind === "meas" && p.pre ? '<span class="r-lbl">' + esc(p.unit) + "</span>" : "") + rb("x") + (p.kind === "meas" && !p.pre ? '<span class="r-lbl">' + esc(p.unit) + "</span>" : "");
+    if (f.length === 1) body = (p.kind === "meas" && p.pre ? '<span class="r-lbl">' + esc(p.unit) + "</span>" : "") + rb("x") + ((p.kind === "meas" && !p.pre) || (p.kind === "dec" && p.conv) ? '<span class="r-lbl">' + esc(p.unit) + "</span>" : "");
     else if (p.kind === "div") body = rb("q") + '<span class="r-lbl">r</span>' + rb("r");
     else if (f.length === 3) body = rb("w") + rb("n") + '<span>/</span>' + rb("m");
     else body = rb("n") + '<span>/</span>' + rb("m");
@@ -862,7 +864,7 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
     if (p.out === "mixed") return a.w + " " + a.n + "/" + a.m;
     if (p.out === "frac") return a.n + "/" + a.m;
     if (p.kind === "meas") return p.pre ? p.unit + G.fmt(a.x) : G.fmt(a.x) + " " + p.unit;
-    if (p.kind === "dec") return G.decS(a.x, p.dp);
+    if (p.kind === "dec") return G.decS(a.x, p.dp) + (p.conv ? " " + p.unit : "");
     return G.fmt(a.x);
   }
   function givenText(p, vals) {

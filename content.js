@@ -8,7 +8,7 @@
  *  - mix: 1回（Start）の配分。単元 id と問題数。short は合計8問、long は合計14問
  */
 window.MATH_CONTENT = {
-  version: "2026-11-29",
+  version: "2026-11-30",
   appName: "Skyline Maths",
 
   units: [
@@ -45,8 +45,8 @@ window.MATH_CONTENT = {
       status: "next",
       when: "Last two weeks of term",
       title: "Converting units",
-      ja: "単位の換算（長さ・面積・体積・リットル／重さ kg・g・t／時間 週・日・時・分・秒）",
-      types: ["meas-convert", "meas-convert-mt"],
+      ja: "単位の換算（長さ・面積・体積・リットル／重さ kg・g・t／時間 週・日・時・分・秒／小数が出る換算）",
+      types: ["meas-convert", "meas-convert-mt", "meas-convert-dec"],
       source: "Michaelmas W10 ニュースレター（10/30・/news/13302）の Key Vocabulary（cm³, m³, mm³, km³）＋W11（11/5・/news/13508）：長さ・重さ・体積・時間の換算（小数第3位まで）。W14（11/27・/news/13934）：分数を仕上げたあと、学期の最後の2週間は単位の換算"
     },
     {

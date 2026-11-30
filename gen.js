@@ -1183,6 +1183,22 @@
       }
     };
   }
+  // 小数が出てくる単位の換算（2,375 g = 2.375 kg／3.45 m = 345 cm）。値は milli。tag：to-big＝大きい単位へ（答えが小数）／to-small＝小さい単位へ（問題が小数）
+  var CONVD = [["kg", "g", 1000], ["litres", "ml", 1000], ["km", "m", 1000], ["m", "mm", 1000], ["m", "cm", 100], ["cm", "mm", 10]];
+  function convDecMake(id) {
+    return function (prefTag) {
+      var tag = prefTag || pick(["to-big", "to-small"]), c = pick(CONVD), big = c[0], small = c[1], k = c[2], n;
+      do n = k === 1000 ? rnd(5, 9999) : k === 100 ? rnd(5, 999) : rnd(3, 250); while (n % k === 0);   // n＝小さい単位での整数。k の倍数は除く＝大きい単位では必ず小数
+      var S = n * 1000, B = n * 1000 / k, down = tag === "to-small";
+      var from = down ? B : S, ans = down ? S : B, fu = down ? big : small, tu = down ? small : big;
+      var one = "1 " + big.replace(/^litres$/, "litre") + " = " + fmt(k) + " " + small;
+      return { type: id, tag: tag, kind: "dec", conv: { v: from, from: fu, to: tu }, d: { k: k, down: down }, unit: tu,
+        text: decS(from) + " " + fu + " = ? " + tu, fields: ["x"], answer: { x: ans },
+        steps: [one,
+          down ? "The new unit is smaller, so the number gets bigger: × " + fmt(k) + "." : "The new unit is bigger, so the number gets smaller: ÷ " + fmt(k) + ".",
+          decS(from) + " " + (down ? "×" : "÷") + " " + fmt(k) + " = " + decS(ans) + " " + tu] };
+    };
+  }
   function decCheck(p, inp) {
     var g = dnum(inp.x);
     if (g == null) return { status: "incomplete", hint: H("Type your answer. If it ends with a point, add the digits after it.", "答えを入れてね。最後が「.」なら、そのあとの数字も入れよう。") };
@@ -1200,6 +1216,10 @@
       var u = RUNIT[p.tag];
       if (g === Math.floor(p.x / u) * u) return W("truncate", "Look at the next digit along. If it is 5 or more, round up.", "1つ右の数字を見よう。5以上なら切り上げだよ。");
       for (var t in RUNIT) if (t !== p.tag && g === Math.floor((p.x + RUNIT[t] / 2) / RUNIT[t]) * RUNIT[t]) return W("wrong-place", "Check which place to round to: " + DPNAME[p.tag] + ".", "どの位に丸めるか確かめよう：" + DPJA[p.tag] + "まで。");
+    } else if (p.type === "meas-convert-dec") {
+      if (p.d.down ? g * p.d.k === p.conv.v : g === p.conv.v * p.d.k) return W("wrong-way", "Check the direction: is the new unit bigger or smaller? Should the number get bigger or smaller?", "単位が大きくなる？小さくなる？ 数は増える？減る？ 向きを確かめよう。");
+      if (g === p.conv.v) return W("unchanged", "That is the same number as before. A different unit needs a different number.", "数がそのままだね。単位が変わると、数も変わるよ。");
+      if (shifted(g, ans)) return W("wrong-factor", "Check how many small units make one big unit — then count the places the digits move.", "大きい単位1つは、小さい単位いくつ分かな？ その0の数だけ数字が動くよ。");
     } else if (p.type === "dec-mul") {
       if (shifted(g, ans)) return W("point", "Count the decimal places in " + decS(p.a) + ". Your answer needs the same number.", decS(p.a) + " の小数点以下の桁数を数えよう。答えも同じ桁数になるよ。");
     } else if (p.type === "dec-div") {
@@ -1211,7 +1231,8 @@
       "dec-x10": H("× makes it bigger, ÷ makes it smaller. Move each digit one place for every 0.", "× は大きく、÷ は小さく。0 の数だけ数字が動くよ。"),
       "dec-round": H("Find the digit you are rounding to, then look at the one just after it.", "丸める位の数字を見つけて、その1つ右を見よう。"),
       "dec-mul": H("Multiply without the point, then put back the same number of decimal places.", "小数点をとってかけ算し、最後に同じ桁数だけ小数点を戻そう。"),
-      "dec-div": H("Divide as usual. When you have a remainder, put a point and a 0, then keep going.", "ふつうに割って、余りが出たら小数点と0をつけて続けよう。")
+      "dec-div": H("Divide as usual. When you have a remainder, put a point and a 0, then keep going.", "ふつうに割って、余りが出たら小数点と0をつけて続けよう。"),
+      "meas-convert-dec": H("First say how many small units make one big unit. Bigger unit → smaller number; smaller unit → bigger number.", "まず、大きい単位1つが小さい単位いくつ分かを言おう。単位が大きくなれば数は小さく、単位が小さくなれば数は大きくなるよ。")
     }[p.type];
     return { status: "wrong", code: "other", hint: gen };
   }
@@ -1246,6 +1267,7 @@
     "meas-volume":      { en: "Volume of a cuboid", ja: "直方体の体積（cm³・m³・mm³）", make: volMake("meas-volume"), check: measCheck, tags: ["cm", "m", "mm"] },
     "meas-word":        { en: "Measurement word problems", ja: "測定の文章題", make: mwordMake("meas-word"), check: measCheck, tags: ["missing-side", "square", "cubes", "fence"] },
     "meas-convert":     { en: "Converting units", ja: "単位の換算（長さ・面積・体積）", make: convMeasMake("meas-convert"), check: measCheck, tags: ["length", "area", "volume"] },
+    "meas-convert-dec": { en: "Converting units with decimals", ja: "単位の換算（小数：kg・g／km・m・cm・mm／litres・ml）", make: convDecMake("meas-convert-dec"), check: decCheck, tags: ["to-big", "to-small"] },
     "meas-convert-mt":  { en: "Converting mass & time", ja: "単位の換算（重さ kg・g・t／時間 週・日・時・分・秒）", make: convMeasMake("meas-convert-mt"), check: measCheck, tags: ["mass", "time"] },
     "pmc-count":        { en: "Counting carefully (PMC)", ja: "数え上げ・二重に数えない（PMC）", make: pmcMake("pmc-count", "count"), check: pmcCheck, tags: ["digit", "pairs", "circle"] },
     "pmc-ratio":        { en: "“A third more” ratios (PMC)", ja: "「〜より◯分の1多い」の比（PMC）", make: pmcMake("pmc-ratio", "ratio"), check: pmcCheck, tags: ["one", "chain"] },
