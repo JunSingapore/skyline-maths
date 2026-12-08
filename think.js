@@ -83,7 +83,7 @@ window.THINK_BANK = [
     options: ["A triangle is half of a rectangle: 8 × 5 ÷ 2 = 20 cm²", "He should add: 8 + 5 = 13 cm²", "Nothing — it’s right"], a: 0,
     fb: ["Draw the rectangle around it — the triangle fills half.", "Area needs multiplying, not adding.", "40 cm² is the whole rectangle around the triangle."],
     more: "Or: half the base × height = 4 × 5 = 20 cm².", ja: "三角形は長方形の何分のいくつ？", check: ["8*5/2=20"] },
-  { id: "sam-km-m", who: "sam", kind: "mistake", link: ["meas-convert", "meas-convert-mt", "meas-convert-dec"],
+  { id: "sam-km-m", who: "sam", kind: "mistake", link: ["meas-convert", "meas-convert-mt", "meas-convert-dec", "meas-convert-word"],
     say: "2.5 km = 250 m.", q: "What did Koh do wrong?",
     options: ["1 km = 1,000 m, so 2.5 km = 2,500 m", "It should be 25 m", "Nothing — it’s right"], a: 0,
     fb: ["× 1,000, not × 100.", "That would be much too short — about one swimming pool.", "250 m is only a quarter of a kilometre."],

@@ -8,7 +8,7 @@
  *  - mix: 1回（Start）の配分。単元 id と問題数。short は合計8問、long は合計14問
  */
 window.MATH_CONTENT = {
-  version: "2026-11-30",
+  version: "2026-12-09",
   appName: "Skyline Maths",
 
   units: [
@@ -43,11 +43,11 @@ window.MATH_CONTENT = {
     {
       id: "m-measure-units",
       status: "next",
-      when: "Last two weeks of term",
-      title: "Converting units",
-      ja: "単位の換算（長さ・面積・体積・リットル／重さ kg・g・t／時間 週・日・時・分・秒／小数が出る換算）",
-      types: ["meas-convert", "meas-convert-mt", "meas-convert-dec"],
-      source: "Michaelmas W10 ニュースレター（10/30・/news/13302）の Key Vocabulary（cm³, m³, mm³, km³）＋W11（11/5・/news/13508）：長さ・重さ・体積・時間の換算（小数第3位まで）。W14（11/27・/news/13934）：分数を仕上げたあと、学期の最後の2週間は単位の換算"
+      when: "Last week of term · 7 Dec",
+      title: "Converting units: metric & imperial",
+      ja: "単位の換算（長さ・面積・体積・リットル／重さ kg・g・t／時間／小数が出る換算／換算の文章題／マイルと km・インチと cm・ポンドと kg）",
+      types: ["meas-convert-word", "meas-imperial", "meas-convert-dec", "meas-convert-mt", "meas-convert"],
+      source: "Michaelmas W10 ニュースレター（10/30・/news/13302）の Key Vocabulary（cm³, m³, mm³, km³）＋W11（11/5・/news/13508）：長さ・重さ・体積・時間の換算（小数第3位まで）。W14（11/27・/news/13934）：分数を仕上げたあと、学期の最後の2週間は単位の換算。W15（12/4・/news/14069）：メートル法とヤード・ポンド法の換算、時間・重さ・長さの換算を文章題で、重さ（mass）とかさ（capacity）の計算"
     },
     {
       id: "m-measure-word",
@@ -60,7 +60,7 @@ window.MATH_CONTENT = {
     },
     {
       id: "m-frac-muldiv",
-      status: "next",
+      status: "review",
       when: "Week of 30 Nov",
       title: "Multiplying & dividing fractions",
       ja: "分数のかけ算・わり算（整数との計算・ひっくり返してかける）",
@@ -69,7 +69,7 @@ window.MATH_CONTENT = {
     },
     {
       id: "m-frac-word",
-      status: "next",
+      status: "review",
       when: "Week of 30 Nov",
       title: "Fraction word problems",
       ja: "分数の文章題（たし算・かけ算・わり算・〜の〜）",
@@ -124,7 +124,7 @@ window.MATH_CONTENT = {
   ],
 
   mix: {
-    short: [["m-frac-muldiv", 2], ["m-frac-word", 2], ["m-measure-units", 2], ["m-mixed", 1], ["m-decimals", 1]],
-    long: [["m-frac-muldiv", 3], ["m-frac-word", 3], ["m-measure-units", 3], ["m-measure", 1], ["m-measure-word", 1], ["m-mixed", 1], ["m-decimals", 2]]
+    short: [["m-measure-units", 4], ["m-frac-muldiv", 1], ["m-frac-word", 1], ["m-mixed", 1], ["m-decimals", 1]],
+    long: [["m-measure-units", 6], ["m-frac-muldiv", 2], ["m-frac-word", 1], ["m-measure", 1], ["m-measure-word", 1], ["m-mixed", 1], ["m-decimals", 2]]
   }
 };

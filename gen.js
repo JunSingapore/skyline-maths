@@ -600,6 +600,90 @@
     };
   }
 
+  // 単位の換算の文章題（2026-12-09 追加・名前なし・答えは整数）。tag：time／mass／length／capacity
+  // d.form：share＝大きい単位の量を、小さい単位ずつに分ける（いくつ分）／total＝小さい単位のものが n 個（大きい単位で答える）
+  //         hm＝◯時間◯分 → 分／sessions＝◯分が n 回 → 時間
+  // 行：[form, 文, 大きい単位, 小さい単位, 倍率, 1つ分の大きさの候補, 答えの単位]
+  var CWORD = {
+    mass: [
+      ["share", "A baker has {B} kg of flour. Each loaf uses {s} g. How many loaves can be made?", "kg", "g", 1000, [125, 200, 250, 400, 500], "loaves"],
+      ["share", "A sack holds {B} kg of rice. It is poured into bags of {s} g. How many bags can be filled?", "kg", "g", 1000, [125, 200, 250, 400, 500], "bags"],
+      ["total", "One tin of beans weighs {s} g. How many kilograms do {n} tins weigh?", "kg", "g", 1000, [125, 200, 250, 400, 500], "kg"],
+      ["total", "Each parcel weighs {s} g. What is the total mass of {n} parcels, in kilograms?", "kg", "g", 1000, [125, 200, 250, 400, 500], "kg"]],
+    length: [
+      ["share", "A ribbon is {B} m long. It is cut into pieces {s} cm long. How many pieces are there?", "m", "cm", 100, [5, 20, 25, 40, 50], "pieces"],
+      ["share", "A path is {B} km long. There is a marker post every {s} m after the start. How many posts are there?", "km", "m", 1000, [125, 200, 250, 500], "posts"],
+      ["total", "One lap of a running track is {s} m. How many kilometres is {n} laps?", "km", "m", 1000, [200, 250, 400, 500], "km"],
+      ["total", "Each shelf needs a plank {s} cm long. How many metres of wood are needed for {n} shelves?", "m", "cm", 100, [40, 50, 75, 80, 125], "m"]],
+    capacity: [
+      ["share", "A jug holds {B} litres of juice. Each glass holds {s} ml. How many glasses can be filled?", "litres", "ml", 1000, [125, 200, 250, 400, 500], "glasses"],
+      ["share", "A tank holds {B} litres of water. A bottle holds {s} ml. How many bottles can be filled from the tank?", "litres", "ml", 1000, [125, 200, 250, 400, 500], "bottles"],
+      ["total", "A carton holds {s} ml of milk. How many litres are there in {n} cartons?", "litres", "ml", 1000, [200, 250, 400, 500], "litres"],
+      ["total", "A paper cup holds {s} ml. How many litres of water are needed to fill {n} cups?", "litres", "ml", 1000, [100, 125, 200, 250], "litres"]]
+  };
+  function cwordMake(id) {
+    return function (prefTag) {
+      var tag = prefTag || pick(["time", "mass", "length", "capacity"]), p;
+      for (;;) {
+        var d, story, unit, ans, steps;
+        if (tag === "time") {
+          if (Math.random() < 0.5) {
+            var Hh = rnd(1, 4), M = 5 * rnd(1, 11), what = pick(["A film lasts", "A train journey takes", "A school trip to the museum lasts"]);
+            d = { form: "hm", H: Hh, M: M }; unit = "minutes"; ans = 60 * Hh + M;
+            story = what + " " + Hh + (Hh === 1 ? " hour " : " hours ") + M + " minutes. How many minutes is that altogether?";
+            steps = ["1 hour = 60 minutes, so " + Hh + (Hh === 1 ? " hour = " : " hours = ") + Hh + " × 60 = " + 60 * Hh + " minutes.", 60 * Hh + " + " + M + " = " + ans + " minutes"];
+          } else {
+            var m = pick([20, 30, 40, 45, 90]), n; ans = rnd(2, 9); n = ans * 60 / m;
+            if (n !== Math.floor(n) || n < 2 || n > 30) continue;
+            var thing = pick([["A swimming lesson lasts", "lessons"], ["A music practice lasts", "practices"], ["One episode of a programme lasts", "episodes"]]);
+            d = { form: "sessions", m: m, n: n }; unit = "hours";
+            story = thing[0] + " " + m + " minutes. How many hours do " + n + " " + thing[1] + " last altogether?";
+            steps = [n + " × " + m + " = " + n * m + " minutes.", "1 hour = 60 minutes, so " + n * m + " ÷ 60 = " + ans + " hours"];
+          }
+        } else {
+          var r = pick(CWORD[tag]), form = r[0], big = r[2], small = r[3], k = r[4], s = pick(r[5]), one = "1 " + big.replace(/^litres$/, "litre") + " = " + fmt(k) + " " + small;
+          if (form === "share") {
+            var B = rnd(2, 9); ans = B * k / s;
+            if (ans !== Math.floor(ans) || ans < 2 || ans > 200) continue;
+            d = { form: "share", B: B, s: s, k: k, big: big, small: small }; unit = r[6];
+            story = r[1].replace("{B}", B).replace("{s}", s);
+            steps = [one + ", so " + B + " " + big + " = " + fmt(B * k) + " " + small + ".", fmt(B * k) + " ÷ " + s + " = " + ans + " " + unit];
+          } else {
+            ans = rnd(2, 9); var n2 = ans * k / s;
+            if (n2 !== Math.floor(n2) || n2 < 2 || n2 > 100) continue;
+            d = { form: "total", n: n2, s: s, k: k, big: big, small: small }; unit = r[6];
+            story = r[1].replace("{s}", s).replace("{n}", n2);
+            steps = [n2 + " × " + s + " = " + fmt(n2 * s) + " " + small + ".", one + ", so " + fmt(n2 * s) + " ÷ " + fmt(k) + " = " + ans + " " + big];
+          }
+        }
+        if (new RegExp("(^|[^0-9])" + ans + "([^0-9]|$)").test(story)) continue;   // 答えの数が文中に出るものは出さない
+        p = measP(id, tag, null, d, unit, ans, steps, { story: story, text: story });
+        return p;
+      }
+    };
+  }
+  // ヤード・ポンド法（imperial）とメートル法の換算。目安の関係は問題文に書く。答えは整数
+  // 行：[問題文に出す関係, 単位A, Aの数, 単位B, Bの数]（A の数 ≈ B の数）
+  var IMP = {
+    "mile-km": ["5 miles is about 8 km.", "miles", 5, "km", 8],
+    "inch-cm": ["1 inch is about 2.5 cm, so 2 inches is about 5 cm.", "inches", 2, "cm", 5],
+    "pound-kg": ["1 kg is about 2.2 pounds, so 5 kg is about 11 pounds.", "kg", 5, "pounds", 11]
+  };
+  function impMake(id) {
+    return function (prefTag) {
+      var tag = prefTag || pick(["mile-km", "inch-cm", "pound-kg"]), r = IMP[tag], fwd = Math.random() < 0.5;
+      var fu = fwd ? r[1] : r[3], a = fwd ? r[2] : r[4], tu = fwd ? r[3] : r[1], b = fwd ? r[4] : r[2];
+      for (;;) {
+        var m = rnd(2, 12), v = m * a, ans = m * b;
+        var story = r[0] + " About how many " + tu + " is " + v + " " + fu + "?";
+        if (new RegExp("(^|[^0-9.])" + ans + "([^0-9]|$)").test(story)) continue;
+        return measP(id, tag, null, { v: v, a: a, b: b, from: fu, to: tu }, tu, ans, [
+          r[0], "How many lots of " + a + " " + fu + "?  " + v + " ÷ " + a + " = " + m + ".",
+          "Each lot is about " + b + " " + tu + ":  " + m + " × " + b + " = " + ans + " " + tu], { story: story, text: story });
+      }
+    };
+  }
+
   // 測定のよくある間違い：[値, code, 手がかり]（答えと同じ値のものは使わない）
   function measTraps(p) {
     var d = p.d, t = [];
@@ -641,6 +725,26 @@
         if (p.tag === "volume") T_(f(d.side * d.side), "length-factor", "That is only 2 directions. Volume has 3: length, width and height.", "それは2方向分だね。体積はたて・横・高さの3方向だよ。"); }
       if (p.tag === "time") { if (d.k !== 100) T_(f(100), "time-100", "Time does not work in 100s! How many minutes in an hour? Seconds in a minute? Hours in a day? Days in a week?", "時間は100ずつではないよ。1時間＝60分、1分＝60秒、1日＝24時間、1週間＝7日。"); }
       else [10, 100, 1000].forEach(function (k) { if (k !== d.k) T_(f(k), "wrong-factor", "Check how many small units make one big unit.", "大きい単位1つは、小さい単位いくつ分か確かめよう。"); });
+    } else if (p.type === "meas-convert-word") {
+      if (d.form === "hm") {
+        T_(100 * d.H + d.M, "time-100", "Time does not work in 100s! How many minutes are there in one hour?", "時間は100ずつではないよ。1時間は何分かな？");
+        T_(60 * d.H, "forgot-part", "That is just the hours. Did you add the extra minutes?", "それは「時間」の分だけだね。残りの「分」も足したかな？");
+        T_(d.H + d.M, "added", "Change the hours into minutes first, then add.", "先に「時間」を「分」に直してから足そう。");
+      } else if (d.form === "sessions") {
+        T_(d.n * d.m, "no-convert", "That is the total in minutes. The question asks for hours.", "それは合計の「分」だね。聞かれているのは「時間」だよ。");
+        if ((d.n * d.m) % 100 === 0) T_(d.n * d.m / 100, "time-100", "Time does not work in 100s! How many minutes are there in one hour?", "時間は100ずつではないよ。1時間は何分かな？");
+      } else if (d.form === "share") {
+        T_(d.B * d.k, "no-share", "That is the whole amount in " + d.small + ". How many lots of " + d.s + " " + d.small + " are in it?", "それは全体を " + d.small + " に直した量だね。その中に " + d.s + " " + d.small + " はいくつ分あるかな？");
+        [10, 100, 1000].forEach(function (f) { if (f !== d.k && (d.B * f) % d.s === 0) T_(d.B * f / d.s, "wrong-factor", "Check how many " + d.small + " make 1 " + d.big.replace(/^litres$/, "litre") + ".", "大きい単位1つは、小さい単位いくつ分か確かめよう（" + d.big + " と " + d.small + "）。"); });
+      } else {
+        T_(d.n * d.s, "no-convert", "That is the total in " + d.small + ". The question asks for " + d.big + ".", "それは合計を " + d.small + " で表した数だね。聞かれている単位は " + d.big + " だよ。");
+        [10, 100, 1000].forEach(function (f) { if (f !== d.k && (d.n * d.s) % f === 0) T_(d.n * d.s / f, "wrong-factor", "Check how many " + d.small + " make 1 " + d.big.replace(/^litres$/, "litre") + ".", "大きい単位1つは、小さい単位いくつ分か確かめよう（" + d.big + " と " + d.small + "）。"); });
+      }
+    } else if (p.type === "meas-imperial") {
+      if ((d.v * d.a) % d.b === 0) T_(d.v * d.a / d.b, "wrong-way", "Check the direction. Which is the bigger number in the fact — the " + d.from + " or the " + d.to + "?", "向きを確かめよう。問題文の関係で、数が大きいのは " + d.from + " と " + d.to + " のどっち？");
+      T_(d.v * d.b, "no-divide", "First find how many lots of " + d.a + " " + d.from + " there are.", "まず、" + d.a + " " + d.from + " がいくつ分あるかを出そう。");
+      T_(d.v / d.a, "no-multiply", "That is the number of lots. Each lot is about " + d.b + " " + d.to + " — one more step.", "それは「いくつ分」の数だね。1つ分はおよそ " + d.b + " " + d.to + "。もう1歩だよ。");
+      T_(d.v + d.b - d.a, "added", "These units grow by multiplying, not by adding. Twice the amount means twice the number.", "たし算ではなく、かけ算の関係だよ。量が2倍なら、数も2倍になるよ。");
     } else if (p.tag === "missing-side") {
       T_(d.A - d.w, "subtracted", "Area is length × width. Which number times " + d.w + " makes the area?", "面積＝たて × 横。" + d.w + " に何をかけると面積になるかな？");
       T_(d.A * d.w, "multiplied", "The other side must be shorter than the area number. Try dividing.", "答えは面積の数より小さいはず。わり算を考えよう。");
@@ -1269,6 +1373,8 @@
     "meas-convert":     { en: "Converting units", ja: "単位の換算（長さ・面積・体積）", make: convMeasMake("meas-convert"), check: measCheck, tags: ["length", "area", "volume"] },
     "meas-convert-dec": { en: "Converting units with decimals", ja: "単位の換算（小数：kg・g／km・m・cm・mm／litres・ml）", make: convDecMake("meas-convert-dec"), check: decCheck, tags: ["to-big", "to-small"] },
     "meas-convert-mt":  { en: "Converting mass & time", ja: "単位の換算（重さ kg・g・t／時間 週・日・時・分・秒）", make: convMeasMake("meas-convert-mt"), check: measCheck, tags: ["mass", "time"] },
+    "meas-convert-word": { en: "Conversion word problems", ja: "単位の換算の文章題（時間・重さ・長さ・かさ）", make: cwordMake("meas-convert-word"), check: measCheck, tags: ["time", "mass", "length", "capacity"] },
+    "meas-imperial":    { en: "Metric & imperial", ja: "メートル法とヤード・ポンド法（マイルと km・インチと cm・ポンドと kg）", make: impMake("meas-imperial"), check: measCheck, tags: ["mile-km", "inch-cm", "pound-kg"] },
     "pmc-count":        { en: "Counting carefully (PMC)", ja: "数え上げ・二重に数えない（PMC）", make: pmcMake("pmc-count", "count"), check: pmcCheck, tags: ["digit", "pairs", "circle"] },
     "pmc-ratio":        { en: "“A third more” ratios (PMC)", ja: "「〜より◯分の1多い」の比（PMC）", make: pmcMake("pmc-ratio", "ratio"), check: pmcCheck, tags: ["one", "chain"] },
     "pmc-multiple":     { en: "Multiples of 6 & 9 (PMC)", ja: "6・9の倍数の見分け方・回文（PMC）", make: pmcMake("pmc-multiple", "multiple"), check: pmcCheck, tags: ["last", "middle", "palindrome"] },
